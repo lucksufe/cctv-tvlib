@@ -1,0 +1,42 @@
+# Built outputs
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+
+# Gradle
+.gradle/
+build/
+**/build/
+local.properties
+
+# IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Android
+*.jks
+*.keystore
+captures/
+.externalNativeBuild/
+.cxx/
+gen/
+out/
+
+# Debug
+*.hprof
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+data.json.bak

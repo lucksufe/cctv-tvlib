@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="background_dark">#FF1A1A2E</color>
+    <color name="card_background">#FF16213E</color>
+    <color name="card_focused">#FF0F3460</color>
+    <color name="text_primary">#FFFFFFFF</color>
+    <color name="text_secondary">#FFB0B0B0</color>
+    <color name="accent_color">#FFE94560</color>
+    <color name="category_background">#FF0F3460</color>
+    <color name="episode_background">#FF1A1A2E</color>
+    <color name="episode_focused">#FFE94560</color>
+    <color name="filter_normal">#FF1E2D4D</color>
+    <color name="filter_focused">#FF4A90D9</color>
+    <color name="filter_selected">#FFD45050</color>
+    <color name="episode_highlight">#FF0F3460</color>
+    <color name="detail_background">#FF1A1A2E</color>
+    <color name="playback_background">#FF000000</color>
+</resources>

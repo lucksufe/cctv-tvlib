@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CCTV 片库 - Android TV 影视资源平台</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0a0e1a;--card:#131a2e;--accent:#4a90d9;--accent2:#e74c3c;--text:#e8ecf1;--text2:#8899aa;--gold:#f5c518}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden}
+
+/* Hero */
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(ellipse at 30% 50%,rgba(74,144,217,.15) 0%,transparent 60%),radial-gradient(ellipse at 70% 50%,rgba(231,76,60,.1) 0%,transparent 60%);animation:pulse 8s ease-in-out infinite alternate}
+@keyframes pulse{0%{transform:scale(1)}100%{transform:scale(1.1)}}
+.hero-content{position:relative;z-index:1;max-width:800px;padding:2rem}
+.hero-icon{width:120px;height:120px;margin:0 auto 2rem;background:linear-gradient(135deg,var(--accent),#2563a8);border-radius:28px;display:flex;align-items:center;justify-content:center;box-shadow:0 20px 60px rgba(74,144,217,.3)}
+.hero-icon svg{width:64px;height:64px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hero h1{font-size:3.5rem;font-weight:800;margin-bottom:.5rem;background:linear-gradient(135deg,#fff,#c0d8f0);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero .tagline{font-size:1.3rem;color:var(--text2);margin-bottom:2.5rem}
+.hero-btn{display:inline-block;padding:14px 40px;background:linear-gradient(135deg,var(--accent),#2563a8);color:#fff;text-decoration:none;border-radius:50px;font-size:1.1rem;font-weight:600;transition:all .3s;box-shadow:0 8px 30px rgba(74,144,217,.3)}
+.hero-btn:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(74,144,217,.5)}
+.scroll-hint{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);color:var(--text2);font-size:.85rem;animation:float 2s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-8px)}}
+
+/* Sections */
+section{padding:6rem 2rem}
+.section-title{text-align:center;margin-bottom:3.5rem}
+.section-title h2{font-size:2.2rem;font-weight:700;margin-bottom:.5rem}
+.section-title p{color:var(--text2);font-size:1.05rem;max-width:600px;margin:0 auto}
+
+/* Stats */
+.stats{display:flex;justify-content:center;gap:4rem;flex-wrap:wrap;padding:4rem 2rem;background:linear-gradient(180deg,transparent,rgba(74,144,217,.05))}
+.stat{text-align:center}
+.stat-num{font-size:3rem;font-weight:800;color:var(--accent)}
+.stat-label{color:var(--text2);font-size:.95rem;margin-top:.3rem}
+
+/* Features */
+.features{max-width:1200px;margin:0 auto}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.5rem}
+.feature-card{background:var(--card);border-radius:16px;padding:2rem;border:1px solid rgba(255,255,255,.06);transition:all .3s}
+.feature-card:hover{transform:translateY(-4px);border-color:rgba(74,144,217,.3);box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.feature-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:1.2rem;font-size:1.5rem}
+.feature-card h3{font-size:1.15rem;margin-bottom:.6rem}
+.feature-card p{color:var(--text2);font-size:.92rem}
+
+/* Screenshots */
+.screenshots{max-width:1000px;margin:0 auto}
+.screenshots-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem}
+.screenshot{background:var(--card);border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.06)}
+.screenshot-img{width:100%;aspect-ratio:16/9;background:linear-gradient(135deg,#1a2540,#0f1a30);display:flex;align-items:center;justify-content:center;position:relative}
+.screenshot-img .mock{width:85%;height:80%;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;padding:12px;gap:6px}
+.mock-title{height:8px;width:40%;background:rgba(255,255,255,.15);border-radius:4px}
+.mock-row{display:flex;gap:6px;flex:1}
+.mock-card{flex:1;background:rgba(255,255,255,.06);border-radius:4px}
+.mock-filters{height:24px;display:flex;gap:4px}
+.mock-chip{height:16px;width:36px;background:rgba(74,144,217,.2);border-radius:8px;margin-top:4px}
+.mock-chip:nth-child(2){width:28px;background:rgba(231,76,60,.2)}
+.mock-chip:nth-child(3){width:44px}
+.screenshot-label{padding:1rem 1.2rem;font-size:.95rem;color:var(--text2)}
+
+/* Tech */
+.tech{max-width:900px;margin:0 auto}
+.tech-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem;margin-top:2rem}
+.tech-tag{padding:8px 20px;background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:50px;font-size:.9rem;color:var(--text2);transition:all .3s}
+.tech-tag:hover{border-color:var(--accent);color:var(--accent)}
+
+/* Download */
+.download{max-width:700px;margin:0 auto;text-align:center}
+.download-box{display:inline-flex;align-items:center;gap:3rem;background:var(--card);border-radius:20px;padding:2.5rem 3rem;border:1px solid rgba(255,255,255,.08);margin-top:1rem}
+.download-qr{background:#fff;padding:12px;border-radius:12px;display:flex;align-items:center;justify-content:center}
+.download-info{text-align:left}
+.download-info h3{font-size:1.3rem;margin-bottom:.5rem}
+.download-info p{color:var(--text2);font-size:.9rem;margin-bottom:1.2rem}
+.download-btn{display:inline-block;padding:12px 32px;background:linear-gradient(135deg,var(--accent),#2563a8);color:#fff;text-decoration:none;border-radius:50px;font-size:1rem;font-weight:600;transition:all .3s}
+.download-btn:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(74,144,217,.4)}
+.download-url{color:var(--text2);font-size:.75rem;margin-top:.8rem;word-break:break-all}
+
+/* Footer */
+footer{text-align:center;padding:3rem 2rem;color:var(--text2);font-size:.85rem;border-top:1px solid rgba(255,255,255,.06)}
+
+@media(max-width:768px){
+  .hero h1{font-size:2.2rem}
+  .hero .tagline{font-size:1rem}
+  .stats{gap:2rem}
+  .stat-num{font-size:2rem}
+  section{padding:4rem 1.5rem}
+  .download-box{flex-direction:column;gap:1.5rem}
+  .download-info{text-align:center}
+}
+</style>
+</head>
+<body>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="hero-content">
+    <div class="hero-icon">
+      <svg viewBox="0 0 64 64">
+        <rect x="8" y="12" width="48" height="36" rx="4"/>
+        <polygon points="28,22 28,42 44,32"/>
+        <line x1="22" y1="52" x2="42" y2="52"/>
+        <line x1="26" y1="48" x2="38" y2="48"/>
+      </svg>
+    </div>
+    <h1>CCTV 片库</h1>
+    <p class="tagline">专为 Android TV 打造的影视资源浏览与播放平台</p>
+    <a href="#download" class="hero-btn">立即下载</a>
+  </div>
+  <div class="scroll-hint">向下滚动 ↓</div>
+</div>
+
+<!-- Stats -->
+<div class="stats">
+  <div class="stat">
+    <div class="stat-num">5000+</div>
+    <div class="stat-label">影视资源</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">5</div>
+    <div class="stat-label">内容分类</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">6</div>
+    <div class="stat-label">筛选维度</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">0</div>
+    <div class="stat-label">广告</div>
+  </div>
+</div>
+
+<!-- Features -->
+<section id="features">
+  <div class="section-title">
+    <h2>核心功能</h2>
+    <p>为遥控器优化的沉浸式观影体验</p>
+  </div>
+  <div class="features">
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(74,144,217,.15)">📺</div>
+        <h3>分类浏览</h3>
+        <p>电视剧、纪录片、动画片、专题片等多分类，每类随机推荐，一键刷新发现新内容</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(231,76,60,.15)">🔍</div>
+        <h3>智能筛选</h3>
+        <p>按分类、类型、首字拼音、评分、年份六维筛选，拼音首字母快速定位，支持多字母前缀搜索</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(245,197,24,.15)">🎬</div>
+        <h3>全屏播放</h3>
+        <p>WebView 加载 CCTV 播放页，自动注入全屏优化，去除评论等干扰元素，纯净观影</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(46,204,113,.15)">🎮</div>
+        <h3>遥控器操控</h3>
+        <p>D-pad 全程支持：方向键导航、确认播放/暂停、左右快进快退、上下调节音量</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(155,89,182,.15)">📖</div>
+        <h3>播放历史</h3>
+        <p>自动记录观看进度，记住剧集和集数，下次打开直接跳转上次位置</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(52,152,219,.15)">⚡</div>
+        <h3>性能优化</h3>
+        <p>拼音预计算缓存、筛选选项内存缓存、Glide 磁盘图片缓存，大数据量依然流畅</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Screenshots -->
+<section style="background:linear-gradient(180deg,transparent,rgba(74,144,217,.03))">
+  <div class="section-title">
+    <h2>界面预览</h2>
+    <p>为大屏优化的深色界面设计</p>
+  </div>
+  <div class="screenshots">
+    <div class="screenshots-grid">
+      <div class="screenshot">
+        <div class="screenshot-img">
+          <div class="mock">
+            <div class="mock-title"></div>
+            <div class="mock-row"><div class="mock-card"></div><div class="mock-card"></div><div class="mock-card"></div><div class="mock-card"></div><div class="mock-card"></div><div class="mock-card"></div></div>
+            <div class="mock-title" style="width:30%"></div>
+            <div class="mock-row"><div class="mock-card"></div><div class="mock-card"></div><div class="mock-card"></div><div class="mock-card"></div><div class="mock-card"></div><div class="mock-card"></div></div>
+          </div>
+        </div>
+        <div class="screenshot-label">主界面 - 分类浏览与随机推荐</div>
+      </div>
+      <div class="screenshot">
+        <div class="screenshot-img">
+          <div class="mock">
+            <div class="mock-title"></div>
+            <div class="mock-filters"><div class="mock-chip"></div><div class="mock-chip"></div><div class="mock-chip"></div></div>
+            <div class="mock-filters"><div class="mock-chip"></div><div class="mock-chip"></div><div class="mock-chip"></div></div>
+            <div class="mock-row" style="flex:2"><div class="mock-card"></div><div class="mock-card"></div><div class="mock-card"></div><div class="mock-card"></div><div class="mock-card"></div><div class="mock-card"></div></div>
+          </div>
+        </div>
+        <div class="screenshot-label">筛选页 - 多维度智能筛选</div>
+      </div>
+      <div class="screenshot">
+        <div class="screenshot-img">
+          <div class="mock" style="flex-direction:row">
+            <div style="width:30%;background:rgba(255,255,255,.06);border-radius:4px"></div>
+            <div style="flex:1;padding:8px;display:flex;flex-direction:column;gap:4px">
+              <div class="mock-title" style="width:60%"></div>
+              <div class="mock-title" style="width:80%;opacity:.5"></div>
+              <div style="flex:1"></div>
+            </div>
+            <div style="width:35%;display:grid;grid-template-columns:repeat(4,1fr);gap:3px;align-content:start">
+              <div style="height:20px;background:rgba(255,255,255,.06);border-radius:3px"></div>
+              <div style="height:20px;background:rgba(255,255,255,.06);border-radius:3px"></div>
+              <div style="height:20px;background:rgba(255,255,255,.06);border-radius:3px"></div>
+              <div style="height:20px;background:rgba(255,255,255,.06);border-radius:3px"></div>
+              <div style="height:20px;background:rgba(255,255,255,.06);border-radius:3px"></div>
+              <div style="height:20px;background:rgba(255,255,255,.06);border-radius:3px"></div>
+              <div style="height:20px;background:rgba(255,255,255,.06);border-radius:3px"></div>
+              <div style="height:20px;background:rgba(255,255,255,.06);border-radius:3px"></div>
+            </div>
+          </div>
+        </div>
+        <div class="screenshot-label">详情页 - 海报、信息与选集</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Tech -->
+<section>
+  <div class="section-title">
+    <h2>技术架构</h2>
+    <p>成熟稳定的技术选型</p>
+  </div>
+  <div class="tech">
+    <div class="tech-tags">
+      <span class="tech-tag">Kotlin</span>
+      <span class="tech-tag">Android Leanback</span>
+      <span class="tech-tag">WebView</span>
+      <span class="tech-tag">Gson</span>
+      <span class="tech-tag">Glide</span>
+      <span class="tech-tag">pinyin4j</span>
+      <span class="tech-tag">SharedPreferences</span>
+      <span class="tech-tag">CSS/JS 注入</span>
+      <span class="tech-tag">D-pad 导航</span>
+      <span class="tech-tag">磁盘缓存</span>
+    </div>
+  </div>
+</section>
+
+<!-- Download -->
+<section id="download">
+  <div class="section-title">
+    <h2>下载安装</h2>
+    <p>扫描二维码或点击链接下载 APK</p>
+  </div>
+  <div class="download">
+    <div class="download-box">
+      <div class="download-qr" id="qr-container"></div>
+      <div class="download-info">
+        <h3>CCTV 片库 v1.0</h3>
+        <p>适用于 Android TV / 智能电视</p>
+        <a href="https://www.ps6.fun/cctv/download/cctv.apk" class="download-btn">下载 APK</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <p>CCTV 片库 · Android TV · 仅供学习研究使用</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+var qr=qrcode(0,'M');
+qr.addData('https://www.ps6.fun/cctv/download/cctv.apk');
+qr.make();
+var container=document.getElementById('qr-container');
+container.innerHTML=qr.createSvgTag(5,0);
+container.querySelector('svg').style.width='180px';
+container.querySelector('svg').style.height='180px';
+</script>
+
+</body>
+</html>

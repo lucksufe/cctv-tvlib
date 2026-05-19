@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CCTV 片库</string>
+    <string name="browse_title">CCTV 片库</string>
+    <string name="detail_title">选集</string>
+    <string name="episode_format">第 %d 集</string>
+    <string name="loading">加载中...</string>
+    <string name="no_episodes">暂无集数信息</string>
+    <string name="year_format">%s 年</string>
+    <string name="actors_label">主演</string>
+    <string name="channel_label">频道</string>
+    <string name="count_label">集数</string>
+    <string name="play">播放</string>
+    <string name="category_all">全部</string>
+</resources>
