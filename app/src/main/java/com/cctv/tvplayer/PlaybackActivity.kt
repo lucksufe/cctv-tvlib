@@ -105,8 +105,8 @@ class PlaybackActivity : FragmentActivity() {
         }
         handler.postDelayed(checkRunnable, 500)
 
-        // Safety: dismiss overlay after 8 seconds no matter what
-        handler.postDelayed({ dismissOverlay() }, 8000)
+        // Safety: dismiss overlay after 20 seconds no matter what
+        handler.postDelayed({ dismissOverlay() }, 20000)
     }
 
     private fun dismissOverlay() {

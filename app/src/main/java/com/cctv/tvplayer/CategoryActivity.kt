@@ -1,9 +1,12 @@
 package com.cctv.tvplayer
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.view.inputmethod.InputMethodManager
 import android.text.Editable
 import android.text.TextWatcher
+import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -32,6 +35,7 @@ class CategoryActivity : FragmentActivity() {
     private lateinit var recyclerView: RecyclerView
     private lateinit var adapter: CategoryAdapter
     private lateinit var resultCount: TextView
+    private lateinit var filtersContainer: View
 
     private var selectedCategory = ""
     private var selectedYear: String? = null
@@ -53,6 +57,7 @@ class CategoryActivity : FragmentActivity() {
         selectedCategory = intent.getStringExtra(EXTRA_CATEGORY) ?: ""
         isFavoritesMode = intent.getBooleanExtra(EXTRA_FAVORITES, false)
         resultCount = findViewById(R.id.result_count)
+        filtersContainer = findViewById(R.id.filters_container)
         recyclerView = findViewById(R.id.category_grid)
         recyclerView.layoutManager = GridLayoutManager(this, 6)
 
@@ -64,17 +69,20 @@ class CategoryActivity : FragmentActivity() {
         recyclerView.adapter = adapter
 
         if (isFavoritesMode) {
+            filtersContainer.visibility = View.GONE
             findViewById<TextView>(R.id.category_title).text = "我的收藏"
-            // Hide filters and search in favorites mode
-            findViewById<View>(R.id.search_input).visibility = View.GONE
-            findViewById<LinearLayout>(R.id.filter_category_row).visibility = View.GONE
-            findViewById<View>(R.id.filter_genre_row).parent.let { (it as? View)?.visibility = View.GONE }
-            findViewById<View>(R.id.filter_pinyin_row).parent.let { (it as? View)?.visibility = View.GONE }
-            findViewById<View>(R.id.filter_rating_row).parent.let { (it as? View)?.visibility = View.GONE }
-            findViewById<View>(R.id.filter_year_sort_container).visibility = View.GONE
             loadData()
         } else {
             val searchInput = findViewById<EditText>(R.id.search_input)
+            searchInput.setOnFocusChangeListener { v, hasFocus ->
+                if (hasFocus) {
+                    val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+                    imm.showSoftInput(v, InputMethodManager.SHOW_IMPLICIT)
+                } else {
+                    val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+                    imm.hideSoftInputFromWindow(v.windowToken, 0)
+                }
+            }
             searchInput.addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
                 override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
@@ -90,12 +98,54 @@ class CategoryActivity : FragmentActivity() {
 
             setupFilters()
             loadData()
+
+            // Hide filters when focus enters grid, show when focus enters filters
+            window.decorView.viewTreeObserver.addOnGlobalFocusChangeListener { _, newFocus ->
+                if (newFocus == null) return@addOnGlobalFocusChangeListener
+                if (newFocus == recyclerView || newFocus.parent == recyclerView) {
+                    filtersContainer.visibility = View.GONE
+                } else if (newFocus.parent is LinearLayout && (newFocus.parent as View).id != R.id.category_grid) {
+                    filtersContainer.visibility = View.VISIBLE
+                }
+            }
+
+            // Force initial focus on first category button
+            findViewById<LinearLayout>(R.id.filter_category_row).let { row ->
+                row.post {
+                    if (row.childCount > 0) row.getChildAt(0).requestFocus()
+                }
+            }
         }
     }
 
     override fun onResume() {
         super.onResume()
         if (isFavoritesMode) loadData()
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (isFavoritesMode) return super.dispatchKeyEvent(event)
+
+        if (event.action == KeyEvent.ACTION_DOWN) {
+            // Up on grid first row → show filters, focus last button
+            if (event.keyCode == KeyEvent.KEYCODE_DPAD_UP
+                && currentFocus?.parent == recyclerView) {
+                val pos = recyclerView.getChildAdapterPosition(currentFocus!!)
+                if (pos != RecyclerView.NO_POSITION && pos < 6) {
+                    filtersContainer.visibility = View.VISIBLE
+                    focusLastFilterButton()
+                    return true
+                }
+            }
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+    private fun focusLastFilterButton() {
+        val sortRow = findViewById<LinearLayout>(R.id.sort_row)
+        if (sortRow.childCount > 0) {
+            sortRow.getChildAt(sortRow.childCount - 1).requestFocus()
+        }
     }
 
     private fun setupFilters() {
@@ -164,6 +214,7 @@ class CategoryActivity : FragmentActivity() {
             selectedSort = sorts.first { it.label == value }
             refreshAll()
         }
+
     }
 
     private fun refreshAll() {
@@ -176,6 +227,7 @@ class CategoryActivity : FragmentActivity() {
             pendingFocusTag = null
         }
 
+        filtersContainer.visibility = View.VISIBLE
         setupFilters()
         loadData()
 
@@ -240,7 +292,6 @@ class CategoryActivity : FragmentActivity() {
     private fun applyFilterStyle(view: TextView, isSelected: Boolean, isFocused: Boolean) {
         when {
             isFocused -> {
-                // Focus always has highest visual priority
                 view.setTextColor(getColor(R.color.text_primary))
                 view.setBackgroundColor(
                     if (isSelected) getColor(R.color.filter_focused)
@@ -311,10 +362,11 @@ class CategoryActivity : FragmentActivity() {
 
             holder.itemView.setOnClickListener { onClick(show) }
             holder.itemView.setOnFocusChangeListener { v, hasFocus ->
-                v.setBackgroundColor(
-                    if (hasFocus) v.context.getColor(R.color.card_focused)
-                    else v.context.getColor(R.color.card_background)
+                v.setBackgroundResource(
+                    if (hasFocus) R.drawable.card_focused_bg
+                    else R.drawable.card_background
                 )
+                v.elevation = if (hasFocus) 12f else 0f
             }
         }
 

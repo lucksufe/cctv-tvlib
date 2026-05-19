@@ -3,6 +3,8 @@ package com.cctv.tvplayer
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -18,6 +20,9 @@ import com.bumptech.glide.request.target.Target
 import com.cctv.tvplayer.model.Show
 import com.cctv.tvplayer.util.FavoritesManager
 import com.cctv.tvplayer.util.HistoryManager
+import java.net.HttpURLConnection
+import java.net.URL
+import kotlin.concurrent.thread
 
 class ShowDetailActivity : FragmentActivity() {
 
@@ -125,22 +130,79 @@ class ShowDetailActivity : FragmentActivity() {
             openPlayback(show, episodeNumber)
         }
 
-        // Scroll to last watched episode
-        if (lastEpisode in 1..episodeCount) {
-            recyclerView.post {
+        // Scroll to last watched episode or focus first episode
+        recyclerView.post {
+            if (lastEpisode in 1..episodeCount) {
                 val targetPos = lastEpisode - 1
                 layoutManager.scrollToPositionWithOffset(targetPos, 0)
                 recyclerView.findViewHolderForAdapterPosition(targetPos)?.itemView?.requestFocus()
+            } else {
+                recyclerView.findViewHolderForAdapterPosition(0)?.itemView?.requestFocus()
             }
         }
     }
 
     private fun openPlayback(show: Show, episodeNumber: Int) {
+        if (show.fc == "电视剧") {
+            // 电视剧：直接使用video.url
+            startPlayback(show.title, episodeNumber, show.vsetid, show.video?.url ?: show.url)
+        } else {
+            // 动画片、纪录片：抓取show.url页面HTML，解析剧集列表获取播放地址
+            fetchEpisodeUrl(show, episodeNumber)
+        }
+    }
+
+    private fun fetchEpisodeUrl(show: Show, episodeNumber: Int) {
+        val uiHandler = Handler(Looper.getMainLooper())
+        thread {
+            try {
+                val conn = URL(show.url).openConnection() as HttpURLConnection
+                conn.connectTimeout = 15000
+                conn.readTimeout = 15000
+                conn.setRequestProperty("User-Agent",
+                    "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36")
+                val html = conn.inputStream.bufferedReader().use { it.readText() }
+                conn.disconnect()
+
+                // 从HTML中解析剧集链接
+                val episodeLinks = parseEpisodeLinks(html)
+                val episodeUrl = if (episodeNumber in 1..episodeLinks.size) {
+                    episodeLinks[episodeNumber - 1]
+                } else if (episodeLinks.isNotEmpty()) {
+                    episodeLinks[0]
+                } else ""
+
+                uiHandler.post {
+                    if (episodeUrl.isNotBlank()) {
+                        startPlayback(show.title, episodeNumber, show.vsetid, episodeUrl)
+                    } else {
+                        Toast.makeText(this, "未找到第${episodeNumber}集的播放地址", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            } catch (e: Exception) {
+                uiHandler.post {
+                    Toast.makeText(this, "获取剧集信息失败: ${e.message}", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
+    private fun parseEpisodeLinks(html: String): List<String> {
+        val links = mutableListOf<String>()
+        // 剧集URL在JS变量 jsonData/jsonData1/jsonData2 中，格式: 'url':'...'
+        val regex = Regex("""'url'\s*:\s*'(https?://tv\.cctv\.(?:com|cn)/\d{4}/\d{2}/\d{2}/\w+\.shtml)'""")
+        regex.findAll(html).forEach { match ->
+            links.add(match.groupValues[1])
+        }
+        return links
+    }
+
+    private fun startPlayback(title: String, episodeNumber: Int, vsetid: String, url: String) {
         val intent = Intent(this, PlaybackActivity::class.java).apply {
-            putExtra(PlaybackActivity.EXTRA_SHOW_TITLE, show.title)
+            putExtra(PlaybackActivity.EXTRA_SHOW_TITLE, title)
             putExtra(PlaybackActivity.EXTRA_EPISODE_NUMBER, episodeNumber)
-            putExtra(PlaybackActivity.EXTRA_VSETID, show.vsetid)
-            putExtra(PlaybackActivity.EXTRA_BASE_URL, show.video?.url ?: show.url)
+            putExtra(PlaybackActivity.EXTRA_VSETID, vsetid)
+            putExtra(PlaybackActivity.EXTRA_BASE_URL, url)
         }
         startActivity(intent)
     }

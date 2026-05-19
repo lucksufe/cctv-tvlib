@@ -127,7 +127,6 @@ class MainActivity : FragmentActivity() {
                 else "已取消收藏",
                 Toast.LENGTH_SHORT
             ).show()
-            setupBrowseFragment(fragment)
         }
     }
 

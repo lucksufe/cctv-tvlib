@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python *)",
+      "WebSearch",
+      "WebFetch(domain:tv.cctv.com)",
+      "Bash(curl -s -L -o \"D:/PythonProjects/cctv/app/cctv_page.shtml\" -A \"Mozilla/5.0 \\(Linux; Android 10\\) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36\" \"https://tv.cctv.com/2026/04/01/VIDAA5IVyglVxoCAgLZ7ASVB260401.shtml\")"
+    ]
+  }
+}
